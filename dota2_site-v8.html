@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dota 2 — Путеводитель для новичка</title>
+    <style>
+        :root {
+            --bg-main: #0e1116;
+            --bg-card: #161b22;
+            --bg-card-hover: #1f2630;
+            --accent-red: #e03c31;
+            --accent-red-glow: rgba(224, 60, 49, 0.45);
+            --accent-gold: #c89b3c;
+            --accent-gold-glow: rgba(200, 155, 60, 0.35);
+            --text-main: #f0f3f6;
+            --text-muted: #8b949e;
+            --border-color: #30363d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-wallpaper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: 
+                linear-gradient(180deg, rgba(14, 17, 22, 0.82) 0%, rgba(14, 17, 22, 0.93) 50%, rgba(10, 12, 16, 0.98) 100%),
+                url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/home/heroes_full.jpg') center top / cover no-repeat;
+            animation: slowZoom 25s ease-in-out infinite alternate;
+        }
+
+        @keyframes slowZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.06); }
+        }
+
+        .embers {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -20px;
+            border-radius: 50%;
+            background: var(--accent-red);
+            box-shadow: 0 0 10px var(--accent-red), 0 0 18px var(--accent-gold);
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 0.85; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-105vh) translateX(35px) scale(0.3); opacity: 0; }
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(14, 17, 22, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--accent-red);
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-gold);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--accent-gold);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            padding: 75px 5% 65px;
+            max-width: 1180px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 35px;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero-text h1 {
+            font-size: 3rem;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            line-height: 1.15;
+            background: linear-gradient(90deg, #ffffff, #f2d28b, #ffffff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shineText 6s linear infinite;
+        }
+
+        @keyframes shineText {
+            to { background-position: 200% center; }
+        }
+
+        .hero-text p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 28px;
+        }
+
+        .hero-banner-card {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75), 0 0 25px var(--accent-red-glow);
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .hero-banner-card img {
+            width: 100%;
+            height: 310px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .hero-banner-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .hero-banner-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 14px 18px;
+            background: linear-gradient(transparent, rgba(10, 12, 16, 0.95));
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 32px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(48, 54, 61, 0.8);
+        }
+
+        .stat-item strong {
+            display: block;
+            font-size: 1.6rem;
+            color: var(--accent-gold);
+        }
+
+        .stat-item span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-red), #b5261d);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--accent-red-glow);
+            transition: transform 0.25s, filter 0.25s;
+        }
+
+        .btn:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+        }
+
+        section {
+            padding: 65px 5%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent-red);
+            padding-left: 15px;
+        }
+
+        .section-sub {
+            color: var(--text-muted);
+            margin-bottom: 35px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 22px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+        }
+
+        .card-img-wrap {
+            width: 100%;
+            height: 185px;
+            overflow: hidden;
+            position: relative;
+            background: #11151c;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover .card-img-wrap img {
+            transform: scale(1.08);
+        }
+
+        .card-badge-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(14, 17, 22, 0.88);
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 22px;
+            flex-grow: 1;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .thesis-list {
+            list-style: none;
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+            margin-top: 10px;
+        }
+
+        .thesis-list li {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .thesis-list li::before {
+            content: "▸";
+            color: var(--accent-red);
+            position: absolute;
+            left: 0;
+        }
+
+        /* Блок карты с гарантированно работающей интерактивной схемой-миникартой SVG */
+        .map-showcase {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 28px;
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .minimap-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            border: 2px solid var(--accent-gold);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+            background: #101914;
+            position: relative;
+        }
+
+        .minimap-box svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .minimap-box:hover svg {
+            transform: scale(1.03);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 190px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.45s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(transparent 45%, rgba(10, 12, 16, 0.92));
+            display: flex;
+            align-items: flex-end;
+            padding: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--accent-red);
+            color: #fff;
+            border-color: var(--accent-red);
+            transform: translateY(-2px);
+        }
+
+        .role-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 25px;
+            align-items: center;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .role-box.switching {
+            opacity: 0.3;
+            transform: translateY(6px);
+        }
+
+        .role-hero-img {
+            width: 100%;
+            height: 165px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid var(--accent-gold);
+        }
+
+        .role-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            background: rgba(200, 155, 60, 0.15);
+            color: var(--accent-gold);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            text-align: left;
+            padding: 18px 22px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-question:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .faq-question span {
+            color: var(--accent-gold);
+            font-size: 1.3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0 22px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 220px;
+            padding: 12px 22px 18px;
+            border-top: 1px solid rgba(48, 54, 61, 0.5);
+        }
+
+        .faq-item.open .faq-question span {
+            transform: rotate(45deg);
+        }
+
+        .quiz-box {
+            background: linear-gradient(145deg, rgba(22, 27, 34, 0.95), rgba(34, 18, 22, 0.95));
+            border: 1px solid var(--accent-gold);
+            border-radius: 14px;
+            padding: 35px;
+            text-align: center;
+        }
+
+        .quiz-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 25px 0;
+        }
+
+        .quiz-btn {
+            background: var(--bg-main);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 14px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.25s ease;
+        }
+
+        .quiz-btn:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-3px) scale(1.03);
+        }
+
+        .quiz-result {
+            margin-top: 22px;
+            padding: 24px;
+            background: rgba(14, 17, 22, 0.92);
+            border: 1px solid rgba(200, 155, 60, 0.45);
+            border-radius: 12px;
+            display: none;
+            animation: popIn 0.4s ease;
+        }
+
+        .quiz-result-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            text-align: left;
+        }
+
+        .quiz-result-inner img {
+            width: 220px;
+            height: 125px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--accent-gold);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            background: rgba(10, 12, 16, 0.9);
+        }
+
+        @media (max-width: 820px) {
+            .hero, .map-showcase, .role-box { grid-template-columns: 1fr; }
+            .hero-text h1 { font-size: 2.2rem; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-wallpaper"></div>
+<div class="embers" id="embers-container"></div>
+
+<header>
+    <div class="logo">⚔️ DOTA <span>2</span></div>
+    <nav>
+        <a href="#about">Суть игры</a>
+        <a href="#steps">Этапы матча</a>
+        <a href="#mechanics">Карта и механики</a>
+        <a href="#roles">Роли (1–5)</a>
+        <a href="#gallery">Атмосфера игры</a>
+        <a href="#tips">Правила</a>
+        <a href="#picker">Подбор героя</a>
+    </nav>
+</header>
+
+<div class="hero" id="about">
+    <div class="hero-text">
+        <h1>Битва Древних начинается</h1>
+        <p>Dota 2 — командная стратегия 5 на 5. Две фракции — Свет (Radiant) и Тьма (Dire) — сражаются на одной карте, прокачивают уникальных героев, собирают артефакты и штурмуют главное здание врага — Древний (Трон).</p>
+        <a href="#roles" class="btn">Выбрать свою роль</a>
+
+        <div class="hero-stats">
+            <div class="stat-item">
+                <strong>120+</strong>
+                <span>героев</span>
+            </div>
+            <div class="stat-item">
+                <strong>5 vs 5</strong>
+                <span>формат матча</span>
+            </div>
+            <div class="stat-item">
+                <strong>3 линии</strong>
+                <span>и нейтральный лес</span>
+            </div>
+            <div class="stat-item">
+                <strong>200+</strong>
+                <span>артефактов</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-banner-card">
+        <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/home/radiant_dire5.jpg" alt="Битва Света и Тьмы в Dota 2">
+        <div class="hero-banner-caption">Свет против Тьмы — главная арена сражений</div>
+    </div>
+</div>
+
+<section id="steps" class="reveal">
+    <h2>Что нужно делать в матче</h2>
+    <p class="section-sub">Каждая партия длится в среднем 35–45 минут и делится на три понятных этапа.</p>
+    <div class="grid-3">
+        <div class="card">
+            <div class="card-img-wrap">
+                <span class="card-badge-top">Этап 01 • 0–12 мин</span>
+                <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/antimage.png" alt="Лайнинг и фарм">
+            </div>
+            <div class="card-body">
+                <h3>Лайнинг и фарм</h3>
+                <p>Герои занимают три линии (верхнюю, центральную и нижнюю). Главная цель — набрать золото и опыт.</p>
+                <ul class="thesis-list">
+                    <li><strong>Ластхит:</strong> добивай вражеских крипов последним ударом ради золота.</li>
+                    <li><strong>Денай:</strong> добивай своих раненых крипов, чтобы лишить врага опыта.</li>
+                    <li><strong>Руны:</strong> каждые 2–3 минуты забирай руны на реке.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-img-wrap">
+                <span class="card-badge-top">Этап 02 • 12–30 мин</span>
+                <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/pudge.png" alt="Мидгейм и командные драки">
+            </div>
+            <div class="card-body">
+                <h3>Мидгейм и драки</h3>
+                <p>Герои получают ультимейты и первые дорогие предметы. Начинаются командные стычки и снос башен.</p>
+                <ul class="thesis-list">
+                    <li><strong>Снос башен:</strong> разрушение вышек открывает карту и даёт золото команде.</li>
+                    <li><strong>Ганги:</strong> устраивайте засады втроём или вчетвером на одиноких врагов.</li>
+                    <li><strong>Контроль леса:</strong> расставляйте варды во вражеском лесу.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-img-wrap">
+                <span class="card-badge-top">Этап 03 • 30+ мин</span>
+                <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/faceless_void.png" alt="Лейтгейм и штурм Трона">
+            </div>
+            <div class="card-body">
+                <h3>Лейтгейм и штурм</h3>
+                <p>Герои достигают пика силы. Одна выигранная командная драка позволяет зайти на базу врага.</p>
+                <ul class="thesis-list">
+                    <li><strong>Рошан:</strong> убийство босса даёт Эгиду Бессмертия (вторую жизнь).</li>
+                    <li><strong>Байбек:</strong> держи золото на мгновенный выкуп после смерти.</li>
+                    <li><strong>Снос Трона:</strong> сломай бараки и уничтожь главное здание врага.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="mechanics" class="reveal">
+    <h2>Карта и ключевые механики</h2>
+    <p class="section-sub">Понимание карты и основных объектов помогает контролировать весь ход сражения.</p>
+
+    <div class="map-showcase">
+        <div class="minimap-box" title="Миникарта Dota 2: Свет (снизу слева) против Тьмы (сверху справа)">
+            <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="radiantSide" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#193422"/>
+                        <stop offset="100%" stop-color="#13221a"/>
+                    </linearGradient>
+                    <linearGradient id="direSide" x1="1" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#35181a"/>
+                        <stop offset="100%" stop-color="#1d1316"/>
+                    </linearGradient>
+                </defs>
+                <!-- Основа карты -->
+                <rect width="400" height="400" fill="#12181c"/>
+                <polygon points="0,0 400,400 0,400" fill="url(#radiantSide)"/>
+                <polygon points="0,0 400,0 400,400" fill="url(#direSide)"/>
+
+                <!-- Лесные массивы и возвышенности -->
+                <circle cx="145" cy="285" r="46" fill="#0d1b12" opacity="0.75"/>
+                <circle cx="255" cy="115" r="46" fill="#1c0d0f" opacity="0.75"/>
+                <circle cx="95" cy="175" r="32" fill="#0d1b12" opacity="0.65"/>
+                <circle cx="305" cy="225" r="32" fill="#1c0d0f" opacity="0.65"/>
+
+                <!-- Река (диагональ с верхнего левого в нижний правый угол) -->
+                <path d="M 15 15 Q 115 135 200 200 T 385 385" stroke="#1b5978" stroke-width="26" fill="none" stroke-linecap="round"/>
+                <path d="M 15 15 Q 115 135 200 200 T 385 385" stroke="#2d86b0" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.6"/>
+
+                <!-- Три линии (Top, Mid, Bot) -->
+                <!-- TOP LANE -->
+                <path d="M 48 315 L 48 52 L 315 52" stroke="#5b5447" stroke-width="16" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                <!-- BOT LANE -->
+                <path d="M 85 352 L 348 352 L 348 85" stroke="#5b5447" stroke-width="16" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                <!-- MID LANE -->
+                <line x1="78" y1="322" x2="322" y2="78" stroke="#665e4f" stroke-width="16" stroke-linecap="round"/>
+
+                <!-- Башни Света (зеленые точки) -->
+                <circle cx="48" cy="245" r="5" fill="#4cd964"/>
+                <circle cx="48" cy="155" r="5" fill="#4cd964"/>
+                <circle cx="135" cy="265" r="5" fill="#4cd964"/>
+                <circle cx="172" cy="228" r="5" fill="#4cd964"/>
+                <circle cx="165" cy="352" r="5" fill="#4cd964"/>
+                <circle cx="265" cy="352" r="5" fill="#4cd964"/>
+
+                <!-- Башни Тьмы (красные точки) -->
+                <circle cx="135" cy="52" r="5" fill="#ff3b30"/>
+                <circle cx="235" cy="52" r="5" fill="#ff3b30"/>
+                <circle cx="228" cy="172" r="5" fill="#ff3b30"/>
+                <circle cx="265" cy="135" r="5" fill="#ff3b30"/>
+                <circle cx="348" cy="155" r="5" fill="#ff3b30"/>
+                <circle cx="348" cy="245" r="5" fill="#ff3b30"/>
+
+                <!-- Руны на реке -->
+                <circle cx="142" cy="142" r="6" fill="#f5c542" stroke="#0e1116" stroke-width="2"/>
+                <circle cx="258" cy="258" r="6" fill="#f5c542" stroke="#0e1116" stroke-width="2"/>
+
+                <!-- Логово Рошана -->
+                <circle cx="118" cy="108" r="14" fill="#2a1215" stroke="#e03c31" stroke-width="2"/>
+                <text x="118" y="112" font-size="11" font-weight="bold" fill="#ff6b6b" text-anchor="middle">R</text>
+                <text x="118" y="90" font-size="10" font-weight="bold" fill="#f0f3f6" text-anchor="middle">РОШАН</text>
+
+                <!-- База и Трон Света (Radiant) -->
+                <rect x="26" y="302" width="72" height="72" rx="12" fill="#17472a" stroke="#4cd964" stroke-width="2.5"/>
+                <circle cx="62" cy="338" r="13" fill="#4cd964"/>
+                <text x="62" y="390" font-size="11" font-weight="bold" fill="#7ce890" text-anchor="middle">СВЕТ (RADIANT)</text>
+
+                <!-- База и Трон Тьмы (Dire) -->
+                <rect x="302" y="26" width="72" height="72" rx="12" fill="#4a181c" stroke="#ff3b30" stroke-width="2.5"/>
+                <circle cx="338" cy="62" r="13" fill="#ff3b30"/>
+                <text x="338" y="18" font-size="11" font-weight="bold" fill="#ff7b72" text-anchor="middle">ТЬМА (DIRE)</text>
+
+                <!-- Подписи линий -->
+                <text x="24" y="185" font-size="11" font-weight="bold" fill="#c89b3c" transform="rotate(-90 24,185)">TOP</text>
+                <text x="208" y="192" font-size="11" font-weight="bold" fill="#c89b3c" transform="rotate(-45 208,192)">MID</text>
+                <text x="215" y="376" font-size="11" font-weight="bold" fill="#c89b3c">BOT</text>
+            </svg>
+        </div>
+        <div>
+            <h3 style="color: var(--accent-gold); font-size: 1.4rem; margin-bottom: 10px;">Устройство поля боя</h3>
+            <p style="color: var(--text-muted); margin-bottom: 14px;">Карта разделена рекой на две половины: юго-запад принадлежит силам <strong>Света (Radiant)</strong>, а северо-восток — силам <strong>Тьмы (Dire)</strong>.</p>
+            <ul class="thesis-list">
+                <li><strong>3 линии (Top, Mid, Bot):</strong> по ним каждые 30 секунд идут волны крипов навстречу друг другу.</li>
+                <li><strong>Река и руны (жёлтые точки):</strong> в русле реки появляются руны двойного урона, ускорения и богатства.</li>
+                <li><strong>Нейтральный лес:</strong> между линиями находятся лагеря монстров для дополнительного фарма.</li>
+                <li><strong>Логово Рошана (буква R):</strong> сильнейший босс, за которого сражаются обе команды.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-body">
+                <span class="badge" style="margin-bottom: 10px; display: inline-block;">Объект №1</span>
+                <h3>Рошан и Эгида Бессмертия</h3>
+                <p>Могучий нейтральный босс. После убийства из него выпадает <strong>Aegis of the Immortal</strong>, воскрешающий героя через 5 секунд после гибели.</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <span class="badge" style="margin-bottom: 10px; display: inline-block;">Объект №2</span>
+                <h3>Обзор и вардинг</h3>
+                <p><strong>Observer Ward</strong> (бесплатный) открывает обзор на 6 минут, а <strong>Sentry Ward</strong> (50 золота) раскрывает невидимых врагов и вражеские варды.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="roles" class="reveal">
+    <h2>Выбери свою позицию (1–5)</h2>
+    <p class="section-sub">Нажимай на кнопки ролей, чтобы увидеть подходящего героя и его задачи в команде.</p>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="selectRole(1, this)">1. Керри (Carry)</button>
+        <button class="tab-btn" onclick="selectRole(2, this)">2. Мидер (Mid)</button>
+        <button class="tab-btn" onclick="selectRole(3, this)">3. Оффлейнер (Hard)</button>
+        <button class="tab-btn" onclick="selectRole(4, this)">4. Частичная поддержка</button>
+        <button class="tab-btn" onclick="selectRole(5, this)">5. Полная поддержка</button>
+    </div>
+
+    <div class="role-box" id="role-display">
+        <img id="role-img" class="role-hero-img" src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png" alt="Герой роли">
+        <div>
+            <div class="role-header">
+                <h3 id="role-title">Позиция 1 — Керри (Лёгкая линия)</h3>
+                <span class="badge" id="role-heroes">Примеры: Juggernaut, Luna, Terrorblade</span>
+            </div>
+            <p id="role-desc" style="color: var(--text-muted); margin-bottom: 12px;">Главная ударная сила команды в поздней игре. В начале матча керри слаб и нуждается в защите саппорта, но к 30-й минуте с дорогими предметами способен в одиночку побеждать в драках.</p>
+            <p id="role-task"><strong style="color: var(--accent-gold);">Главная задача:</strong> максимально эффективно бить крипов, избегать лишних смертей и собрать ключевые артефакты.</p>
+        </div>
+    </div>
+</section>
+
+<section id="gallery" class="reveal">
+    <h2>Герои и атмосфера Dota 2</h2>
+    <p class="section-sub">Более 120 уникальных персонажей с неповторимыми способностями и стилем боя.</p>
+    <div class="gallery-grid">
+        <div class="gallery-item">
+            <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/phantom_assassin.png" alt="Phantom Assassin">
+            <div class="gallery-overlay">Phantom Assassin • Ловкость</div>
+        </div>
+        <div class="gallery-item">
+            <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/invoker.png" alt="Invoker">
+            <div class="gallery-overlay">Invoker • Интеллект</div>
+        </div>
+        <div class="gallery-item">
+            <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/tidehunter.png" alt="Tidehunter">
+            <div class="gallery-overlay">Tidehunter • Сила</div>
+        </div>
+        <div class="gallery-item">
+            <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/rubick.png" alt="Rubick">
+            <div class="gallery-overlay">Rubick • Поддержка</div>
+        </div>
+        <div class="gallery-item">
+            <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/nevermore.png" alt="Shadow Fiend">
+            <div class="gallery-overlay">Shadow Fiend • Ловкость</div>
+        </div>
+        <div class="gallery-item">
+            <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/drow_ranger.png" alt="Drow Ranger">
+            <div class="gallery-overlay">Drow Ranger • Дальний бой</div>
+        </div>
+    </div>
+</section>
+
+<section id="tips" class="reveal">
+    <h2>Золотые правила для победы</h2>
+    <p class="section-sub">Нажми на любой пункт, чтобы раскрыть совет, который спасёт тебя от ошибок новичков.</p>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            1. Не гонись за врагом до его базы без обзора
+            <span>+</span>
+        </button>
+        <div class="faq-answer">
+            Если враг убегает с низким здоровьем в тёмный лес, скорее всего, там его уже ждут трое союзников. Вместо погони за одним фрагом безопаснее сломать ближайшую вышку.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            2. Покупай Black King Bar (BKB) против магии
+            <span>+</span>
+        </button>
+        <div class="faq-answer">
+            Новички любят покупать предметы только на урон, но в драке их сразу оглушают. BKB даёт невосприимчивость к эффектам контроля и позволяет спокойно наносить урон.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            3. Постоянно смотри на мини-карту
+            <span>+</span>
+        </button>
+        <div class="faq-answer">
+            Выработай привычку бросать взгляд на мини-карту в углу экрана каждые 3–5 секунд. Если вражеские герои пропали со всех линий — отойди под защиту своей башни.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            4. Не трать всё золото в ноль после 35-й минуты
+            <span>+</span>
+        </button>
+        <div class="faq-answer">
+            В поздней игре всегда оставляй запас золота на выкуп (Buyback). Если ты умрёшь в решающей драке и сразу вернёшься в строй, это может спасти Трон.
+        </div>
+    </div>
+</section>
+
+<section id="picker" class="reveal">
+    <div class="quiz-box">
+        <h2>Интерактив: какой стиль тебе ближе?</h2>
+        <p class="section-sub">Выбери один из вариантов, и система покажет героя для старта:</p>
+        <div class="quiz-options">
+            <button class="quiz-btn" onclick="showHero('fight')">🔥 Хочу врываться в гущу боя</button>
+            <button class="quiz-btn" onclick="showHero('magic')">⚡ Люблю взрывать врагов магией</button>
+            <button class="quiz-btn" onclick="showHero('help')">🛡️ Хочу спасать союзников</button>
+            <button class="quiz-btn" onclick="showHero('farm')">💰 Хочу нафармить и стать непобедимым</button>
+            <button class="quiz-btn" onclick="showHero('stealth')">🗡️ Люблю скрытность и внезапные атаки</button>
+            <button class="quiz-btn" onclick="showHero('range')">🏹 Хочу расстреливать врагов издалека</button>
+        </div>
+        <div class="quiz-result" id="quiz-result"></div>
+    </div>
+</section>
+
+<footer>
+    Полный интерактивный путеводитель по Dota 2 • Готов для Google Диска
+</footer>
+
+<script>
+    const embersContainer = document.getElementById('embers-container');
+    for (let i = 0; i < 28; i++) {
+        const ember = document.createElement('div');
+        ember.className = 'ember';
+        ember.style.left = Math.random() * 100 + 'vw';
+        ember.style.animationDuration = (6 + Math.random() * 10) + 's';
+        ember.style.animationDelay = (Math.random() * 8) + 's';
+        ember.style.width = (2 + Math.random() * 4) + 'px';
+        ember.style.height = ember.style.width;
+        if (i % 3 === 0) ember.style.background = '#c89b3c';
+        embersContainer.appendChild(ember);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(section => observer.observe(section));
+
+    const rolesData = {
+        1: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png",
+            title: "Позиция 1 — Керри (Лёгкая линия)",
+            heroes: "Примеры: Juggernaut, Luna, Terrorblade",
+            desc: "Главная ударная сила команды в поздней игре. В начале матча керри слаб и нуждается в защите саппорта, но к 30-й минуте с дорогими предметами способен в одиночку побеждать в драках.",
+            task: "максимально эффективно бить крипов, избегать лишних смертей и собрать ключевые артефакты."
+        },
+        2: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/queenofpain.png",
+            title: "Позиция 2 — Мидер (Центральная линия)",
+            heroes: "Примеры: Queen of Pain, Storm Spirit, Ember Spirit",
+            desc: "Стоит один на один в центре карты, поэтому быстрее всех получает опыт и уровень. Задаёт темп всей игре и помогает другим линиям.",
+            task: "выиграть дуэль в центре, контролировать руны и помогать союзникам гангами."
+        },
+        3: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/mars.png",
+            title: "Позиция 3 — Оффлейнер (Сложная линия)",
+            heroes: "Примеры: Mars, Centaur Warrunner, Bristleback",
+            desc: "Танк и инициатор команды. Он первым врывается в сражение, принимает на себя основной урон и мешает вражескому керри спокойно фармить.",
+            task: "инициировать драки, покупать командные ауры и создавать пространство на карте."
+        },
+        4: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/earthshaker.png",
+            title: "Позиция 4 — Саппорт сложной линии (Роумер)",
+            heroes: "Примеры: Earthshaker, Bounty Hunter, Spirit Breaker",
+            desc: "Мобильный помощник, который не привязан к одной линии. Постоянно перемещается по карте, помогает мидеру и организует внезапные нападения.",
+            task: "мешать врагам, устраивать засады и контролировать ключевых героев соперника."
+        },
+        5: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/crystal_maiden.png",
+            title: "Позиция 5 — Полная поддержка (Саппорт)",
+            heroes: "Примеры: Crystal Maiden, Lich, Shadow Shaman",
+            desc: "Мозг и глаза команды. Не требует дорогих предметов, отдает всё золото керри, покупает варды для обзора карты и лечит союзников.",
+            task: "обеспечивать обзор карты (вардинг), защищать керри на линии и спасать команду в бою."
+        }
+    };
+
+    function selectRole(num, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const box = document.getElementById('role-display');
+        box.classList.add('switching');
+
+        setTimeout(() => {
+            const data = rolesData[num];
+            document.getElementById('role-img').src = data.img;
+            document.getElementById('role-title').innerText = data.title;
+            document.getElementById('role-heroes').innerText = data.heroes;
+            document.getElementById('role-desc').innerText = data.desc;
+            document.getElementById('role-task').innerHTML =
+                `<strong style="color: var(--accent-gold);">Главная задача:</strong> ${data.task}`;
+            box.classList.remove('switching');
+        }, 180);
+    }
+
+    function toggleFaq(btn) {
+        btn.parentElement.classList.toggle('open');
+    }
+
+    const heroRecommendations = {
+        fight: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/axe.png",
+            badge: "Инициатор / Танк",
+            name: "Axe (Акс)",
+            text: "Идеальный боец ближнего боя. Прыгаешь в толпу врагов с Blink Dagger, заставляешь их бить тебя и добиваешь топором."
+        },
+        magic: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/lina.png",
+            badge: "Магический урон",
+            name: "Lina (Лина)",
+            text: "Огненный маг с огромным взрывным уроном: оглушает врагов столбом пламени и сжигает цель мощным ультимейтом."
+        },
+        help: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/omniknight.png",
+            badge: "Защита и лечение",
+            name: "Omniknight (Омнинайт)",
+            text: "Паладин света, который мгновенно лечит союзников, снимает с них негативные эффекты и делает всю команду неуязвимой к физическому урону."
+        },
+        farm: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/skeleton_king.png",
+            badge: "Керри поздней игры",
+            name: "Wraith King (Врейс Кинг)",
+            text: "Один из самых надёжных керри для старта: имеет встроенный вампиризм, критический удар и вторую жизнь."
+        },
+        stealth: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/riki.png",
+            badge: "Невидимость и засады",
+            name: "Riki (Рики)",
+            text: "Постоянно невидим после 6-го уровня, заходит за спину врагам, наносит повышенный урон и исчезает в дымовой завесе."
+        },
+        range: {
+            img: "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/sniper.png",
+            badge: "Дальний бой",
+            name: "Sniper (Снайпер)",
+            text: "Стреляет дальше всех в игре, замедляет врагов шрапнелью и добивает убегающих соперников прицельным выстрелом."
+        }
+    };
+
+    function showHero(type) {
+        const res = document.getElementById('quiz-result');
+        const hero = heroRecommendations[type];
+        res.style.display = 'none';
+        setTimeout(() => {
+            res.style.display = 'block';
+            res.innerHTML = `
+                <div class="quiz-result-inner">
+                    <img src="${hero.img}" alt="${hero.name}">
+                    <div>
+                        <span class="badge" style="margin-bottom: 8px; display: inline-block;">${hero.badge}</span>
+                        <h3 style="color: var(--accent-gold); margin-bottom: 6px; font-size: 1.4rem;">Тебе подойдёт: ${hero.name}</h3>
+                        <p style="color: var(--text-muted); max-width: 520px;">${hero.text}</p>
+                    </div>
+                </div>
+            `;
+        }, 30);
+    }
+</script>
+
+</body>
+</html>
